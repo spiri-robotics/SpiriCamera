@@ -526,6 +526,9 @@ class Camera(CameraBase):
         self._video_sync = VideoSync()
         self._video_sync_lock = threading.Lock()
         self._video_subscriber_id = uuid.uuid4().hex
+        # A mirror's holds: while it has any, it subscribes to the video.
+        self._video_holds = 0
+        self._video_holds_lock = threading.Lock()
         # Set while applying a frame from the network, so it isn't sent back.
         self._receiving_frame = threading.local()
         # The last frame _fit shrank, its size, and the result.
@@ -696,13 +699,30 @@ class Camera(CameraBase):
         """Want video for a consumer in this process, such as an RTSP session.
 
         Each hold keeps the camera running and encoding until it calls
-        :py:meth:`transport_video_release`.
+        :py:meth:`transport_video_release`.  On a mirror, the first hold
+        subscribes to the camera's video over SpiriSynq, so packets arrive
+        through ``packet_received`` as they do on the camera itself, and
+        the last release unsubscribes.
         """
+        if not self.synq_authoritive:
+            with self._video_holds_lock:
+                self._video_holds += 1
+                first = self._video_holds == 1
+            if first:
+                self.transport_video_subscribe()
+            return
         self._video_keyframe.hold()
         self._video_interframe.hold()
 
     def transport_video_release(self) -> None:
         """Undo one :py:meth:`transport_video_hold`."""
+        if not self.synq_authoritive:
+            with self._video_holds_lock:
+                last = self._video_holds == 1
+                self._video_holds = max(0, self._video_holds - 1)
+            if last:
+                self.transport_video_unsubscribe()
+            return
         self._video_keyframe.release()
         self._video_interframe.release()
 
@@ -723,12 +743,23 @@ class Camera(CameraBase):
         """Report one consumer's link to the camera's rate control, in this process.
 
         What a consumer that isn't subscribing over SpiriSynq calls instead:
-        an endpoint with a link of its own to report on.
+        an endpoint with a link of its own to report on.  On a mirror, the
+        report goes to the camera over SpiriSynq, so a reader served from
+        a mirror, such as an RTSP viewer of a relay, still has its say.
         """
+        if not self.synq_authoritive:
+            self._send_video_report(
+                {"fraction_lost": fraction_lost, "max_bitrate": max_bitrate},
+                subscriber=subscriber,
+            )
+            return
         self._video_encoder.report(subscriber, fraction_lost, max_bitrate)
 
     def transport_video_forget(self, subscriber: str) -> None:
         """Take a consumer that has left out of the camera's rate control."""
+        if not self.synq_authoritive:
+            self._send_video_report({"left": True}, subscriber=subscriber)
+            return
         self._video_encoder.forget(subscriber)
 
     def _raw_wanted(self) -> bool:
@@ -772,11 +803,11 @@ class Camera(CameraBase):
             logger.debug(f"{self.synq_topic}: dropped a damaged video report: {exc}")
         query.reply(query.key_expr, b"")
 
-    def _send_video_report(self, report: dict[str, object]) -> None:
-        """Send the camera a report from this subscriber."""
+    def _send_video_report(self, report: dict[str, object], subscriber: str | None = None) -> None:
+        """Send the camera a report from this subscriber, or one of its own readers."""
         self._video_keyframe.query(
             TRANSPORT_VIDEO_REPORT.rsplit("/", 1)[1],
-            json.dumps({"subscriber": self._video_subscriber_id, **report}),
+            json.dumps({"subscriber": subscriber or self._video_subscriber_id, **report}),
         )
 
     @logger.catch()

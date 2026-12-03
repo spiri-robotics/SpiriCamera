@@ -1,5 +1,15 @@
 # Changes
 
+## Unreleased
+
+### Features
+
+- A mirror can be served over RTSP, as the camera itself is, so another machine can serve a
+  camera's H.264 straight from SpiriSynq, with no decode and no encode: `RtspServer` takes a
+  mirror like any camera. Holding a mirror's video subscribes to it over SpiriSynq, and the
+  last release unsubscribes. Each RTSP viewer's reports, and its leaving, go to the camera
+  under the viewer's own name, so a viewer of a mirror still has its say in rate control.
+
 ## 0.5.0 (2026-11-26)
 
 ### Fixes

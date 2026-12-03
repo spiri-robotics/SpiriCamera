@@ -1739,3 +1739,50 @@ class TestOverlays:
             assert cam._overlay_resolved_cache[topic] == {"b": "other/topic"}
         finally:
             widget.close()
+
+
+class TestMirroredVideo:
+    """A mirror stands in for the camera for in-process readers, such as an RTSP server.
+
+    Holding a mirror's video subscribes to it over SpiriSynq, and a reader's
+    reports go to the camera, under the reader's own name.
+    """
+
+    @pytest.fixture
+    def mirror(self, camera: CameraFactory, monkeypatch: pytest.MonkeyPatch) -> Camera:
+        cam = camera("", synq_authoritive=False)
+        cam.calls = []  # type: ignore[attr-defined]
+        monkeypatch.setattr(cam, "transport_video_subscribe", lambda: cam.calls.append("sub"))
+        monkeypatch.setattr(cam, "transport_video_unsubscribe", lambda: cam.calls.append("unsub"))
+        monkeypatch.setattr(
+            cam,
+            "_send_video_report",
+            lambda report, subscriber=None: cam.calls.append((subscriber, report)),
+        )
+        return cam
+
+    def test_the_first_hold_subscribes_and_the_last_release_unsubscribes(self, mirror) -> None:
+        mirror.transport_video_hold()
+        mirror.transport_video_hold()
+        mirror.transport_video_release()
+        assert mirror.calls == ["sub"]
+        mirror.transport_video_release()
+        assert mirror.calls == ["sub", "unsub"]
+
+    def test_a_release_without_a_hold_does_nothing(self, mirror) -> None:
+        mirror.transport_video_release()
+        assert mirror.calls == []
+
+    def test_a_readers_report_goes_to_the_camera_under_its_name(self, mirror) -> None:
+        mirror.transport_video_report("rtsp-1", fraction_lost=0.25)
+        assert mirror.calls == [("rtsp-1", {"fraction_lost": 0.25, "max_bitrate": None})]
+
+    def test_a_reader_leaving_is_reported_to_the_camera(self, mirror) -> None:
+        mirror.transport_video_forget("rtsp-1")
+        assert mirror.calls == [("rtsp-1", {"left": True})]
+        assert not mirror._video_encoder._rates
+
+    def test_the_camera_itself_keeps_its_reports(self, camera: CameraFactory) -> None:
+        cam = camera("testimage://")
+        cam.transport_video_report("rtsp-1", fraction_lost=0.25)
+        assert "rtsp-1" in cam._video_encoder._rates
