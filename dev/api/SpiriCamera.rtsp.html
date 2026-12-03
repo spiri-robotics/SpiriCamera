@@ -327,6 +327,8 @@ rate control, and it can ask for lost packets again.</p>
 protect.  TCP only, and its RTCP has no say in rate control.</p>
 </dd>
 </dl>
+<p>A name may have several path segments, such as <code class="docutils literal notranslate"><span class="pre">mu-1/cameras/1/hud</span></code>, for a
+server relaying cameras from elsewhere, but can’t end in <code class="docutils literal notranslate"><span class="pre">relay</span></code>.</p>
 <p>What a viewer’s RTCP means to rate control is <a class="reference internal" href="#SpiriCamera.rtsp.LossMeter" title="SpiriCamera.rtsp.LossMeter"><code class="xref py py-class docutils literal notranslate"><span class="pre">LossMeter</span></code></a>’s job.  A
 session holds the camera’s video while it plays, so the camera idles when
 nobody is watching.</p>
@@ -749,7 +751,7 @@ a keyframe request that names no stream of ours is taken to be for it.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=92c8e9c5"></script>
+</div><script src="../_static/documentation_options.js?v=7aeba875"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

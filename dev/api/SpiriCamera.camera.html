@@ -916,7 +916,10 @@ loss to the camera, whose one encode suits the worst subscriber.</p>
 <span class="sig-name descname"><span class="pre">transport_video_hold</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="reference internal" href="../_modules/SpiriCamera/camera.html#Camera.transport_video_hold"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#SpiriCamera.camera.Camera.transport_video_hold" title="Link to this definition">¶</a></dt>
 <dd><p>Want video for a consumer in this process, such as an RTSP session.</p>
 <p>Each hold keeps the camera running and encoding until it calls
-<a class="reference internal" href="#SpiriCamera.camera.Camera.transport_video_release" title="SpiriCamera.camera.Camera.transport_video_release"><code class="xref py py-meth docutils literal notranslate"><span class="pre">transport_video_release()</span></code></a>.</p>
+<a class="reference internal" href="#SpiriCamera.camera.Camera.transport_video_release" title="SpiriCamera.camera.Camera.transport_video_release"><code class="xref py py-meth docutils literal notranslate"><span class="pre">transport_video_release()</span></code></a>.  On a mirror, the first hold
+subscribes to the camera’s video over SpiriSynq, so packets arrive
+through <code class="docutils literal notranslate"><span class="pre">packet_received</span></code> as they do on the camera itself, and
+the last release unsubscribes.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Return type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>None</p>
@@ -951,7 +954,9 @@ loss to the camera, whose one encode suits the worst subscriber.</p>
 <span class="sig-name descname"><span class="pre">transport_video_report</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">subscriber</span></span></em>, <em class="sig-param"><span class="keyword-only-separator o"><abbr title="Keyword-only parameters separator (PEP 3102)"><span class="pre">*</span></abbr></span></em>, <em class="sig-param"><span class="n"><span class="pre">fraction_lost</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">max_bitrate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="reference internal" href="../_modules/SpiriCamera/camera.html#Camera.transport_video_report"><span class="viewcode-link"><span class="pre">[source]</span></span></a><a class="headerlink" href="#SpiriCamera.camera.Camera.transport_video_report" title="Link to this definition">¶</a></dt>
 <dd><p>Report one consumer’s link to the camera’s rate control, in this process.</p>
 <p>What a consumer that isn’t subscribing over SpiriSynq calls instead:
-an endpoint with a link of its own to report on.</p>
+an endpoint with a link of its own to report on.  On a mirror, the
+report goes to the camera over SpiriSynq, so a reader served from
+a mirror, such as an RTSP viewer of a relay, still has its say.</p>
 <dl class="field-list simple">
 <dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
@@ -1531,7 +1536,7 @@ that can disagree with it.</p>
       
     </aside>
   </div>
-</div><script src="../_static/documentation_options.js?v=92c8e9c5"></script>
+</div><script src="../_static/documentation_options.js?v=7aeba875"></script>
     <script src="../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../_static/scripts/furo.js?v=46bd48cc"></script>

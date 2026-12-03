@@ -853,6 +853,9 @@
         <span class="bp">self</span><span class="o">.</span><span class="n">_video_sync</span> <span class="o">=</span> <span class="n">VideoSync</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_video_sync_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_video_subscriber_id</span> <span class="o">=</span> <span class="n">uuid</span><span class="o">.</span><span class="n">uuid4</span><span class="p">()</span><span class="o">.</span><span class="n">hex</span>
+        <span class="c1"># A mirror's holds: while it has any, it subscribes to the video.</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_video_holds</span> <span class="o">=</span> <span class="mi">0</span>
+        <span class="bp">self</span><span class="o">.</span><span class="n">_video_holds_lock</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">Lock</span><span class="p">()</span>
         <span class="c1"># Set while applying a frame from the network, so it isn't sent back.</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_receiving_frame</span> <span class="o">=</span> <span class="n">threading</span><span class="o">.</span><span class="n">local</span><span class="p">()</span>
         <span class="c1"># The last frame _fit shrank, its size, and the result.</span>
@@ -1052,8 +1055,18 @@
 <span class="w">        </span><span class="sd">"""Want video for a consumer in this process, such as an RTSP session.</span>
 
 <span class="sd">        Each hold keeps the camera running and encoding until it calls</span>
-<span class="sd">        :py:meth:`transport_video_release`.</span>
+<span class="sd">        :py:meth:`transport_video_release`.  On a mirror, the first hold</span>
+<span class="sd">        subscribes to the camera's video over SpiriSynq, so packets arrive</span>
+<span class="sd">        through ``packet_received`` as they do on the camera itself, and</span>
+<span class="sd">        the last release unsubscribes.</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">synq_authoritive</span><span class="p">:</span>
+            <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_video_holds_lock</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_video_holds</span> <span class="o">+=</span> <span class="mi">1</span>
+                <span class="n">first</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_video_holds</span> <span class="o">==</span> <span class="mi">1</span>
+            <span class="k">if</span> <span class="n">first</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">transport_video_subscribe</span><span class="p">()</span>
+            <span class="k">return</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_video_keyframe</span><span class="o">.</span><span class="n">hold</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_video_interframe</span><span class="o">.</span><span class="n">hold</span><span class="p">()</span></div>
 
@@ -1062,6 +1075,13 @@
 <a class="viewcode-back" href="../../api/index.html#SpiriCamera.camera.Camera.transport_video_release">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">transport_video_release</span><span class="p">(</span><span class="bp">self</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Undo one :py:meth:`transport_video_hold`."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">synq_authoritive</span><span class="p">:</span>
+            <span class="k">with</span> <span class="bp">self</span><span class="o">.</span><span class="n">_video_holds_lock</span><span class="p">:</span>
+                <span class="n">last</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">_video_holds</span> <span class="o">==</span> <span class="mi">1</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">_video_holds</span> <span class="o">=</span> <span class="nb">max</span><span class="p">(</span><span class="mi">0</span><span class="p">,</span> <span class="bp">self</span><span class="o">.</span><span class="n">_video_holds</span> <span class="o">-</span> <span class="mi">1</span><span class="p">)</span>
+            <span class="k">if</span> <span class="n">last</span><span class="p">:</span>
+                <span class="bp">self</span><span class="o">.</span><span class="n">transport_video_unsubscribe</span><span class="p">()</span>
+            <span class="k">return</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_video_keyframe</span><span class="o">.</span><span class="n">release</span><span class="p">()</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_video_interframe</span><span class="o">.</span><span class="n">release</span><span class="p">()</span></div>
 
@@ -1088,8 +1108,16 @@
 <span class="w">        </span><span class="sd">"""Report one consumer's link to the camera's rate control, in this process.</span>
 
 <span class="sd">        What a consumer that isn't subscribing over SpiriSynq calls instead:</span>
-<span class="sd">        an endpoint with a link of its own to report on.</span>
+<span class="sd">        an endpoint with a link of its own to report on.  On a mirror, the</span>
+<span class="sd">        report goes to the camera over SpiriSynq, so a reader served from</span>
+<span class="sd">        a mirror, such as an RTSP viewer of a relay, still has its say.</span>
 <span class="sd">        """</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">synq_authoritive</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_send_video_report</span><span class="p">(</span>
+                <span class="p">{</span><span class="s2">"fraction_lost"</span><span class="p">:</span> <span class="n">fraction_lost</span><span class="p">,</span> <span class="s2">"max_bitrate"</span><span class="p">:</span> <span class="n">max_bitrate</span><span class="p">},</span>
+                <span class="n">subscriber</span><span class="o">=</span><span class="n">subscriber</span><span class="p">,</span>
+            <span class="p">)</span>
+            <span class="k">return</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_video_encoder</span><span class="o">.</span><span class="n">report</span><span class="p">(</span><span class="n">subscriber</span><span class="p">,</span> <span class="n">fraction_lost</span><span class="p">,</span> <span class="n">max_bitrate</span><span class="p">)</span></div>
 
 
@@ -1097,6 +1125,9 @@
 <a class="viewcode-back" href="../../api/index.html#SpiriCamera.camera.Camera.transport_video_forget">[docs]</a>
     <span class="k">def</span><span class="w"> </span><span class="nf">transport_video_forget</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">subscriber</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""Take a consumer that has left out of the camera's rate control."""</span>
+        <span class="k">if</span> <span class="ow">not</span> <span class="bp">self</span><span class="o">.</span><span class="n">synq_authoritive</span><span class="p">:</span>
+            <span class="bp">self</span><span class="o">.</span><span class="n">_send_video_report</span><span class="p">({</span><span class="s2">"left"</span><span class="p">:</span> <span class="kc">True</span><span class="p">},</span> <span class="n">subscriber</span><span class="o">=</span><span class="n">subscriber</span><span class="p">)</span>
+            <span class="k">return</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_video_encoder</span><span class="o">.</span><span class="n">forget</span><span class="p">(</span><span class="n">subscriber</span><span class="p">)</span></div>
 
 
@@ -1141,11 +1172,11 @@
             <span class="n">logger</span><span class="o">.</span><span class="n">debug</span><span class="p">(</span><span class="sa">f</span><span class="s2">"</span><span class="si">{</span><span class="bp">self</span><span class="o">.</span><span class="n">synq_topic</span><span class="si">}</span><span class="s2">: dropped a damaged video report: </span><span class="si">{</span><span class="n">exc</span><span class="si">}</span><span class="s2">"</span><span class="p">)</span>
         <span class="n">query</span><span class="o">.</span><span class="n">reply</span><span class="p">(</span><span class="n">query</span><span class="o">.</span><span class="n">key_expr</span><span class="p">,</span> <span class="sa">b</span><span class="s2">""</span><span class="p">)</span>
 
-    <span class="k">def</span><span class="w"> </span><span class="nf">_send_video_report</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">report</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">])</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
-<span class="w">        </span><span class="sd">"""Send the camera a report from this subscriber."""</span>
+    <span class="k">def</span><span class="w"> </span><span class="nf">_send_video_report</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">report</span><span class="p">:</span> <span class="nb">dict</span><span class="p">[</span><span class="nb">str</span><span class="p">,</span> <span class="nb">object</span><span class="p">],</span> <span class="n">subscriber</span><span class="p">:</span> <span class="nb">str</span> <span class="o">|</span> <span class="kc">None</span> <span class="o">=</span> <span class="kc">None</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
+<span class="w">        </span><span class="sd">"""Send the camera a report from this subscriber, or one of its own readers."""</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">_video_keyframe</span><span class="o">.</span><span class="n">query</span><span class="p">(</span>
             <span class="n">TRANSPORT_VIDEO_REPORT</span><span class="o">.</span><span class="n">rsplit</span><span class="p">(</span><span class="s2">"/"</span><span class="p">,</span> <span class="mi">1</span><span class="p">)[</span><span class="mi">1</span><span class="p">],</span>
-            <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"subscriber"</span><span class="p">:</span> <span class="bp">self</span><span class="o">.</span><span class="n">_video_subscriber_id</span><span class="p">,</span> <span class="o">**</span><span class="n">report</span><span class="p">}),</span>
+            <span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">({</span><span class="s2">"subscriber"</span><span class="p">:</span> <span class="n">subscriber</span> <span class="ow">or</span> <span class="bp">self</span><span class="o">.</span><span class="n">_video_subscriber_id</span><span class="p">,</span> <span class="o">**</span><span class="n">report</span><span class="p">}),</span>
         <span class="p">)</span>
 
     <span class="nd">@logger</span><span class="o">.</span><span class="n">catch</span><span class="p">()</span>
@@ -2321,7 +2352,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=92c8e9c5"></script>
+</div><script src="../../_static/documentation_options.js?v=7aeba875"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>

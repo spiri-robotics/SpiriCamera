@@ -433,8 +433,28 @@ readers behind a relay don’t affect the bitrate.</p>
 QGroundControl ran without a display.</p>
 </section>
 </section>
+<section id="serving-a-camera-from-another-machine">
+<h2><span class="section-number">6.4. </span>Serving a camera from another machine<a class="headerlink" href="#serving-a-camera-from-another-machine" title="Link to this heading">¶</a></h2>
+<p><a class="reference internal" href="api/SpiriCamera.rtsp.html#SpiriCamera.rtsp.RtspServer" title="SpiriCamera.rtsp.RtspServer"><code class="xref py py-class docutils literal notranslate"><span class="pre">RtspServer</span></code></a> also serves a <em>mirror</em> of a camera
+elsewhere on SpiriSynq, the camera’s H.264 as it is, with no decode and no
+encode. That’s how a ground station serves its robots’ cameras to viewers on its
+own network:</p>
+<div class="highlight-python notranslate"><div class="highlight"><pre><span></span><span class="kn">from</span><span class="w"> </span><span class="nn">SpiriCamera.camera</span><span class="w"> </span><span class="kn">import</span> <span class="n">Camera</span>
+<span class="kn">from</span><span class="w"> </span><span class="nn">SpiriCamera.rtsp</span><span class="w"> </span><span class="kn">import</span> <span class="n">RtspServer</span>
+
+<span class="n">hud</span> <span class="o">=</span> <span class="n">Camera</span><span class="o">.</span><span class="n">from_topic</span><span class="p">(</span><span class="s2">"mu-1/cameras/1/hud"</span><span class="p">)</span>
+<span class="n">RtspServer</span><span class="p">({</span><span class="s2">"mu-1/cameras/1/hud"</span><span class="p">:</span> <span class="n">hud</span><span class="p">})</span><span class="o">.</span><span class="n">start</span><span class="p">()</span>
+</pre></div>
+</div>
+<p>A mount’s name can have several path segments, as here, but can’t end in
+<code class="docutils literal notranslate"><span class="pre">relay</span></code>. While a viewer plays, the mirror subscribes to the camera’s video over
+SpiriSynq, and it unsubscribes once the last viewer leaves. Each viewer’s RTCP
+reaches the camera’s rate control under the viewer’s own name, as for a
+viewer of the camera itself. The mirror’s own SpiriSynq link reports too, so
+the one encode suits the worst link on either hop.</p>
+</section>
 <section id="klv-metadata">
-<h2><span class="section-number">6.4. </span>KLV metadata<a class="headerlink" href="#klv-metadata" title="Link to this heading">¶</a></h2>
+<h2><span class="section-number">6.5. </span>KLV metadata<a class="headerlink" href="#klv-metadata" title="Link to this heading">¶</a></h2>
 <p>The metadata track is RFC 6597 KLV, one local set per frame, on the same RTP timestamp
 as its frame. Each set holds the frame’s capture time (tag 2), the ST 0601 version
 (tag 65) and the checksum (tag 1).</p>
@@ -446,7 +466,7 @@ for STANAG 4609 consumers.</p>
 <p><a class="reference internal" href="mediamtx.html#mediamtx"><span class="std std-ref">Serving a camera through MediaMTX</span></a> covers carrying the track on into MPEG-TS.</p>
 </section>
 <section id="limitations">
-<h2><span class="section-number">6.5. </span>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">¶</a></h2>
+<h2><span class="section-number">6.6. </span>Limitations<a class="headerlink" href="#limitations" title="Link to this heading">¶</a></h2>
 <ul class="simple">
 <li><p><strong>H.264 only.</strong> It’s the only codec the camera publishes.</p></li>
 <li><p><strong>One encode per camera, shared.</strong> One poor viewer on <code class="docutils literal notranslate"><span class="pre">/hud</span></code> lowers the quality for
@@ -522,8 +542,9 @@ the session, even if the UDP streams still work.</p></li>
 <li><a class="reference internal" href="#what-was-measured">6.3.1. What was measured</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#klv-metadata">6.4. KLV metadata</a></li>
-<li><a class="reference internal" href="#limitations">6.5. Limitations</a></li>
+<li><a class="reference internal" href="#serving-a-camera-from-another-machine">6.4. Serving a camera from another machine</a></li>
+<li><a class="reference internal" href="#klv-metadata">6.5. KLV metadata</a></li>
+<li><a class="reference internal" href="#limitations">6.6. Limitations</a></li>
 </ul>
 </li>
 </ul>
@@ -535,7 +556,7 @@ the session, even if the UDP streams still work.</p></li>
       
     </aside>
   </div>
-</div><script src="_static/documentation_options.js?v=92c8e9c5"></script>
+</div><script src="_static/documentation_options.js?v=7aeba875"></script>
     <script src="_static/doctools.js?v=fd6eb6e6"></script>
     <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="_static/scripts/furo.js?v=46bd48cc"></script>

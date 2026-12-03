@@ -320,6 +320,9 @@
 <span class="sd">    For a relay on the same host, such as MediaMTX, whose link has nothing to</span>
 <span class="sd">    protect.  TCP only, and its RTCP has no say in rate control.</span>
 
+<span class="sd">A name may have several path segments, such as ``mu-1/cameras/1/hud``, for a</span>
+<span class="sd">server relaying cameras from elsewhere, but can't end in ``relay``.</span>
+
 <span class="sd">What a viewer's RTCP means to rate control is :py:class:`LossMeter`'s job.  A</span>
 <span class="sd">session holds the camera's video while it plays, so the camera idles when</span>
 <span class="sd">nobody is watching.</span>
@@ -785,7 +788,8 @@
         <span class="n">udp_port</span><span class="p">:</span> <span class="nb">int</span> <span class="o">=</span> <span class="mi">8000</span><span class="p">,</span>
     <span class="p">)</span> <span class="o">-&gt;</span> <span class="kc">None</span><span class="p">:</span>
         <span class="k">for</span> <span class="n">name</span> <span class="ow">in</span> <span class="n">cameras</span><span class="p">:</span>
-            <span class="k">if</span> <span class="ow">not</span> <span class="n">name</span> <span class="ow">or</span> <span class="s2">"/"</span> <span class="ow">in</span> <span class="n">name</span> <span class="ow">or</span> <span class="n">name</span> <span class="o">==</span> <span class="n">RELAY_SUFFIX</span><span class="p">:</span>
+            <span class="n">segments</span> <span class="o">=</span> <span class="n">name</span><span class="o">.</span><span class="n">split</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+            <span class="k">if</span> <span class="ow">not</span> <span class="nb">all</span><span class="p">(</span><span class="n">segments</span><span class="p">)</span> <span class="ow">or</span> <span class="n">segments</span><span class="p">[</span><span class="o">-</span><span class="mi">1</span><span class="p">]</span> <span class="o">==</span> <span class="n">RELAY_SUFFIX</span> <span class="ow">or</span> <span class="n">_TRACK_ID</span><span class="o">.</span><span class="n">search</span><span class="p">(</span><span class="s2">"/"</span> <span class="o">+</span> <span class="n">name</span><span class="p">):</span>
                 <span class="k">raise</span> <span class="ne">ValueError</span><span class="p">(</span><span class="sa">f</span><span class="s2">"RTSP: </span><span class="si">{</span><span class="n">name</span><span class="si">!r}</span><span class="s2"> can't be a mount"</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">cameras</span> <span class="o">=</span> <span class="nb">dict</span><span class="p">(</span><span class="n">cameras</span><span class="p">)</span>
         <span class="bp">self</span><span class="o">.</span><span class="n">host</span> <span class="o">=</span> <span class="n">host</span>
@@ -985,11 +989,12 @@
     <span class="k">def</span><span class="w"> </span><span class="nf">_mount</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">path</span><span class="p">:</span> <span class="nb">str</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">tuple</span><span class="p">[</span><span class="n">Camera</span><span class="p">,</span> <span class="nb">bool</span><span class="p">]</span> <span class="o">|</span> <span class="kc">None</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The camera a request's path is for, and whether it's that camera's relay mount."""</span>
         <span class="n">path</span> <span class="o">=</span> <span class="n">_TRACK_ID</span><span class="o">.</span><span class="n">sub</span><span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="s2">"/"</span> <span class="o">+</span> <span class="n">path</span><span class="p">)</span><span class="o">.</span><span class="n">strip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
-        <span class="n">name</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">rest</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">partition</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
-        <span class="n">camera</span> <span class="o">=</span> <span class="bp">self</span><span class="o">.</span><span class="n">cameras</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="n">name</span><span class="p">)</span>
-        <span class="k">if</span> <span class="n">camera</span> <span class="ow">is</span> <span class="kc">None</span> <span class="ow">or</span> <span class="n">rest</span> <span class="ow">not</span> <span class="ow">in</span> <span class="p">(</span><span class="s2">""</span><span class="p">,</span> <span class="n">RELAY_SUFFIX</span><span class="p">):</span>
-            <span class="k">return</span> <span class="kc">None</span>
-        <span class="k">return</span> <span class="n">camera</span><span class="p">,</span> <span class="n">rest</span> <span class="o">==</span> <span class="n">RELAY_SUFFIX</span>
+        <span class="k">if</span> <span class="n">path</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">cameras</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">cameras</span><span class="p">[</span><span class="n">path</span><span class="p">],</span> <span class="kc">False</span>
+        <span class="n">name</span><span class="p">,</span> <span class="n">_</span><span class="p">,</span> <span class="n">rest</span> <span class="o">=</span> <span class="n">path</span><span class="o">.</span><span class="n">rpartition</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span>
+        <span class="k">if</span> <span class="n">rest</span> <span class="o">==</span> <span class="n">RELAY_SUFFIX</span> <span class="ow">and</span> <span class="n">name</span> <span class="ow">in</span> <span class="bp">self</span><span class="o">.</span><span class="n">cameras</span><span class="p">:</span>
+            <span class="k">return</span> <span class="bp">self</span><span class="o">.</span><span class="n">cameras</span><span class="p">[</span><span class="n">name</span><span class="p">],</span> <span class="kc">True</span>
+        <span class="k">return</span> <span class="kc">None</span>
 
     <span class="k">def</span><span class="w"> </span><span class="nf">_describe</span><span class="p">(</span><span class="bp">self</span><span class="p">,</span> <span class="n">is_relay</span><span class="p">:</span> <span class="nb">bool</span><span class="p">)</span> <span class="o">-&gt;</span> <span class="nb">str</span><span class="p">:</span>
 <span class="w">        </span><span class="sd">"""The SDP for a mount.  Only a viewer's mount offers retransmission, which needs AVPF."""</span>
@@ -1216,7 +1221,7 @@
       
     </aside>
   </div>
-</div><script src="../../_static/documentation_options.js?v=92c8e9c5"></script>
+</div><script src="../../_static/documentation_options.js?v=7aeba875"></script>
     <script src="../../_static/doctools.js?v=fd6eb6e6"></script>
     <script src="../../_static/sphinx_highlight.js?v=6ffebe34"></script>
     <script src="../../_static/scripts/furo.js?v=46bd48cc"></script>
