@@ -9,6 +9,8 @@
   mirror like any camera. Holding a mirror's video subscribes to it over SpiriSynq, and the
   last release unsubscribes. Each RTSP viewer's reports, and its leaving, go to the camera
   under the viewer's own name, so a viewer of a mirror still has its say in rate control.
+- An RTSP mount's name can have several path segments, such as `mu-1/cameras/1/hud`, so a
+  server relaying cameras from elsewhere can name them by topic. It still can't end in `relay`.
 
 ## 0.5.0 (2026-11-26)
 

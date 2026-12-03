@@ -38,3 +38,8 @@ revisions:
     summary: Network streams and V4L2 cameras are read on a thread of their own, so frames never queue in front of the camera.
     author: Alex Davies
     draft: true
+  - revision: "0.4"
+    date: 2026-12-03
+    summary: RTSP serves a mirror of a camera on another machine, and mounts can have several path segments.
+    author: Alex Davies
+    draft: true

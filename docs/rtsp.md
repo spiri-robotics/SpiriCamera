@@ -77,6 +77,28 @@ QGroundControl 5.1.5 at 640x480 and 30 fps, with a `max_bitrate` of 3 Mbit/s:
 The session survived the blackout. The picture itself wasn't assessed, because
 QGroundControl ran without a display.
 
+## Serving a camera from another machine
+
+{py:class}`~SpiriCamera.rtsp.RtspServer` also serves a *mirror* of a camera
+elsewhere on SpiriSynq, the camera's H.264 as it is, with no decode and no
+encode. That's how a ground station serves its robots' cameras to viewers on its
+own network:
+
+```python
+from SpiriCamera.camera import Camera
+from SpiriCamera.rtsp import RtspServer
+
+hud = Camera.from_topic("mu-1/cameras/1/hud")
+RtspServer({"mu-1/cameras/1/hud": hud}).start()
+```
+
+A mount's name can have several path segments, as here, but can't end in
+`relay`. While a viewer plays, the mirror subscribes to the camera's video over
+SpiriSynq, and it unsubscribes once the last viewer leaves. Each viewer's RTCP
+reaches the camera's rate control under the viewer's own name, as for a
+viewer of the camera itself. The mirror's own SpiriSynq link reports too, so
+the one encode suits the worst link on either hop.
+
 ## KLV metadata
 
 The metadata track is RFC 6597 KLV, one local set per frame, on the same RTP timestamp

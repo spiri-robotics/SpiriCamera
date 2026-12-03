@@ -10,6 +10,9 @@ Each camera it serves, by name, has two mounts, for the two kinds of reader:
     For a relay on the same host, such as MediaMTX, whose link has nothing to
     protect.  TCP only, and its RTCP has no say in rate control.
 
+A name may have several path segments, such as ``mu-1/cameras/1/hud``, for a
+server relaying cameras from elsewhere, but can't end in ``relay``.
+
 What a viewer's RTCP means to rate control is :py:class:`LossMeter`'s job.  A
 session holds the camera's video while it plays, so the camera idles when
 nobody is watching.
@@ -446,7 +449,8 @@ class RtspServer:
         udp_port: int = 8000,
     ) -> None:
         for name in cameras:
-            if not name or "/" in name or name == RELAY_SUFFIX:
+            segments = name.split("/")
+            if not all(segments) or segments[-1] == RELAY_SUFFIX or _TRACK_ID.search("/" + name):
                 raise ValueError(f"RTSP: {name!r} can't be a mount")
         self.cameras = dict(cameras)
         self.host = host
@@ -634,11 +638,12 @@ class RtspServer:
     def _mount(self, path: str) -> tuple[Camera, bool] | None:
         """The camera a request's path is for, and whether it's that camera's relay mount."""
         path = _TRACK_ID.sub("", "/" + path).strip("/")
-        name, _, rest = path.partition("/")
-        camera = self.cameras.get(name)
-        if camera is None or rest not in ("", RELAY_SUFFIX):
-            return None
-        return camera, rest == RELAY_SUFFIX
+        if path in self.cameras:
+            return self.cameras[path], False
+        name, _, rest = path.rpartition("/")
+        if rest == RELAY_SUFFIX and name in self.cameras:
+            return self.cameras[name], True
+        return None
 
     def _describe(self, is_relay: bool) -> str:
         """The SDP for a mount.  Only a viewer's mount offers retransmission, which needs AVPF."""

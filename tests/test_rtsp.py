@@ -386,10 +386,28 @@ class TestSignalling:
         assert status == 404
         assert status_setup == 404
 
-    @pytest.mark.parametrize("name", ["", "a/b", "relay"])
+    @pytest.mark.parametrize("name", ["", "relay", "a/relay", "/a", "a/", "a//b", "a/trackID=0"])
     def test_a_name_that_cant_be_a_mount_is_refused(self, name: str) -> None:
         with pytest.raises(ValueError):
             RtspServer({name: object()})  # type: ignore[dict-item]
+
+    async def test_a_name_can_have_several_segments(self, camera) -> None:
+        """As a relay of cameras elsewhere names them: by their topic."""
+        cam = camera(max_width=160, max_height=120)
+        cam.start()
+        mount = "mu-1/cameras/1/hud"
+        server = RtspServer({mount: cam}, host="127.0.0.1", port=0, udp_port=0)
+        server.start()
+        try:
+            client = await _Rtsp.connect(server.port)
+            status, _, _ = await client.request("DESCRIBE", mount)
+            relay_status, _, relay_sdp = await client.request("DESCRIBE", f"{mount}/relay")
+            missing, _, _ = await client.request("DESCRIBE", "mu-1/cameras/1")
+            client.close()
+        finally:
+            server.stop()
+        assert (status, relay_status, missing) == (200, 200, 404)
+        assert "rtx/90000" not in relay_sdp
 
     async def test_the_camera_mount_refuses_tcp(self, served) -> None:
         """TCP hides loss, so a viewer falling back to it would blind rate control."""
