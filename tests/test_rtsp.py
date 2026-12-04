@@ -640,6 +640,23 @@ class TestSeveralCameras:
         assert first_packets == []
         await _until(lambda: not second._video_demanded())
 
+    async def test_a_camera_added_while_serving_plays(self, camera) -> None:
+        """As a relay adds cameras it finds: packets are wired as a camera is played."""
+        server = RtspServer({}, host="127.0.0.1", port=0, udp_port=0)
+        server.start()
+        cam = camera(max_width=160, max_height=120)
+        cam.start()
+        try:
+            server.cameras[CAMERA_MOUNT] = cam
+            client, ports = await _play_udp(server)
+            await _until(lambda: bool(ports["video"].packets))
+            client.close()
+            await _until(lambda: not cam._video_demanded())
+            # The last viewer gone, the server no longer listens to the camera.
+            assert server._watching == {}
+        finally:
+            server.stop()
+
     async def test_one_session_cant_mix_cameras(self, two) -> None:
         _, _, server = two
         client = await _Rtsp.connect(server.port)

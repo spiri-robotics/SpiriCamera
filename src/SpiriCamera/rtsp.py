@@ -431,7 +431,9 @@ class RtspServer:
     ----------
     cameras : Mapping[str, Camera]
         The cameras to serve, in this process, by the name of their mount.  Each
-        one's readers share its one encode.
+        one's readers share its one encode.  More can be added to
+        :py:attr:`cameras` while serving, such as
+        :py:class:`~SpiriCamera.remote_video.RemoteVideo` for a camera elsewhere.
     host : str
         The address to bind.
     port : int
@@ -466,7 +468,8 @@ class RtspServer:
         self._loop: asyncio.AbstractEventLoop | None = None
         self._thread: threading.Thread | None = None
         self._stopping: asyncio.Event | None = None
-        self._deliverers: dict[str, Callable[[VideoPacket], None]] = {}
+        #: Each camera being watched, by id: its packet handler and how many play it.
+        self._watching: dict[int, tuple[Callable[[VideoPacket], None], int]] = {}
 
     def start(self) -> None:
         """Bind and start serving.
@@ -505,16 +508,11 @@ class RtspServer:
             started.append(exc)
             ready.set()
             return
-        for name, camera in self.cameras.items():
-            self._deliverers[name] = self._deliverer(name)
-            camera.transport_video.packet_received.connect(self._deliverers[name])
         started.append(None)
         ready.set()
         ticker = asyncio.ensure_future(self._tick())
         await self._stopping.wait()
         ticker.cancel()
-        for name, camera in self.cameras.items():
-            camera.transport_video.packet_received.disconnect(self._deliverers.pop(name))
         for session in list(self._sessions.values()):
             self._end(session)
             session.writer.close()
@@ -564,20 +562,37 @@ class RtspServer:
         except BlockingIOError:
             self.dropped += 1
 
-    def _deliverer(self, name: str) -> Callable[[VideoPacket], None]:
-        """What hands one camera's packets to its readers."""
+    def _watch(self, camera: Camera) -> None:
+        """Hand ``camera``'s packets to its readers, from the first of them to play.
 
-        def deliver(packet: VideoPacket) -> None:
-            for session in list(self._sessions.values()):
-                if session.camera is self.cameras[name]:
-                    session.send_packet(packet)
+        Wired per camera as it's played, not when serving starts, so a camera
+        added to :py:attr:`cameras` while serving is served like any other.
+        """
+        handler, count = self._watching.get(id(camera), (None, 0))
+        if handler is None:
 
-        def on_packet(packet: VideoPacket) -> None:
-            # Called on the encoder's thread; sessions live on this server's loop.
-            if self._loop is not None:
-                self._loop.call_soon_threadsafe(deliver, packet)
+            def deliver(packet: VideoPacket) -> None:
+                for session in list(self._sessions.values()):
+                    if session.camera is camera:
+                        session.send_packet(packet)
 
-        return on_packet
+            def handler(packet: VideoPacket) -> None:
+                # Called on the camera's thread; sessions live on this server's loop.
+                if self._loop is not None:
+                    self._loop.call_soon_threadsafe(deliver, packet)
+
+            camera.transport_video.packet_received.connect(handler)
+        self._watching[id(camera)] = (handler, count + 1)
+
+    def _unwatch(self, camera: Camera) -> None:
+        """Undo one :py:meth:`_watch`, disconnecting after the last reader."""
+        handler, count = self._watching.pop(id(camera), (None, 0))
+        if handler is None:
+            return
+        if count > 1:
+            self._watching[id(camera)] = (handler, count - 1)
+        else:
+            camera.transport_video.packet_received.disconnect(handler)
 
     async def _tick(self) -> None:
         while True:
@@ -622,6 +637,8 @@ class RtspServer:
         if session.playing:
             return
         session.playing = True
+        # Watching before holding, so the keyframe the hold asks for isn't missed.
+        self._watch(session.camera)
         session.camera.transport_video_hold()
         session.camera.transport_video_request_keyframe()
         logger.info(f"RTSP: {session.mount} session {session.id} playing")
@@ -633,6 +650,7 @@ class RtspServer:
             session.playing = False
             session.camera.transport_video_release()
             session.camera.transport_video_forget(session.subscriber)
+            self._unwatch(session.camera)
         logger.info(f"RTSP: {session.mount} session {session.id} ended")
 
     def _mount(self, path: str) -> tuple[Camera, bool] | None:

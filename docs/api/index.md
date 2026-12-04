@@ -23,6 +23,7 @@ SpiriCamera.camera
 SpiriCamera.transports
 SpiriCamera.video
 SpiriCamera.rtsp
+SpiriCamera.remote_video
 SpiriCamera.klv
 SpiriCamera.exif
 SpiriCamera.overlay
@@ -38,6 +39,7 @@ SpiriCamera.main
 - {doc}`SpiriCamera.transports`: the transport objects and their wire formats
 - {doc}`SpiriCamera.video`: the camera's one H.264 encode and its rate control
 - {doc}`SpiriCamera.rtsp`: the RTSP server
+- {doc}`SpiriCamera.remote_video`: a camera's video from elsewhere, to serve with no mirror
 - {doc}`SpiriCamera.klv`: KLV metadata for each frame
 - {doc}`SpiriCamera.exif`: frame metadata carried inside the encoded frame
 - {doc}`SpiriCamera.overlay`: SVG HUD overlays baked into frames before encoding

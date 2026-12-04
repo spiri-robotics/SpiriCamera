@@ -79,25 +79,33 @@ QGroundControl ran without a display.
 
 ## Serving a camera from another machine
 
-{py:class}`~SpiriCamera.rtsp.RtspServer` also serves a *mirror* of a camera
-elsewhere on SpiriSynq, the camera's H.264 as it is, with no decode and no
-encode. That's how a ground station serves its robots' cameras to viewers on its
-own network:
+{py:class}`~SpiriCamera.rtsp.RtspServer` also serves a camera elsewhere on
+SpiriSynq, the camera's H.264 as it is, with no decode and no encode. That's how
+a ground station serves its robots' cameras to viewers on its own network.
+{py:class}`~SpiriCamera.remote_video.RemoteVideo` is all of a camera the
+server needs: its video, with no mirror of the rest:
 
 ```python
-from SpiriCamera.camera import Camera
+from SpiriCamera.remote_video import RemoteVideo
 from SpiriCamera.rtsp import RtspServer
 
-hud = Camera.from_topic("mu-1/cameras/1/hud")
-RtspServer({"mu-1/cameras/1/hud": hud}).start()
+server = RtspServer({})
+server.start()
+server.cameras["mu-1/cameras/1/hud"] = RemoteVideo(session, "mu-1/cameras/1/hud")
 ```
 
 A mount's name can have several path segments, as here, but can't end in
-`relay`. While a viewer plays, the mirror subscribes to the camera's video over
-SpiriSynq, and it unsubscribes once the last viewer leaves. Each viewer's RTCP
-reaches the camera's rate control under the viewer's own name, as for a
-viewer of the camera itself. The mirror's own SpiriSynq link reports too, so
-the one encode suits the worst link on either hop.
+`relay`. Cameras can be added to {py:attr}`~SpiriCamera.rtsp.RtspServer.cameras`
+while serving, as a relay finds them: the server listens to a camera from its
+first viewer's play to its last viewer leaving.
+
+Subscribing is the demand that makes a camera encode, so `RemoteVideo`
+subscribes to the camera's video only while a viewer plays, and unsubscribes
+once the last viewer leaves. Each viewer's RTCP reaches the camera's rate
+control under the viewer's own name, as for a viewer of the camera itself.
+`RemoteVideo`'s own SpiriSynq link reports too, so the one encode suits the
+worst link on either hop. A mirror ({py:meth}`~SpiriCamera.camera.Camera.from_topic`)
+can be served the same way, at the cost of syncing everything else about the camera.
 
 ## KLV metadata
 

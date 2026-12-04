@@ -40,6 +40,6 @@ revisions:
     draft: true
   - revision: "0.4"
     date: 2026-12-03
-    summary: RTSP serves a mirror of a camera on another machine, and mounts can have several path segments.
+    summary: RTSP serves a camera on another machine, through RemoteVideo or a mirror, and cameras can be added while serving. Mounts can have several path segments.
     author: Alex Davies
     draft: true

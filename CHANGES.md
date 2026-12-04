@@ -11,6 +11,16 @@
   under the viewer's own name, so a viewer of a mirror still has its say in rate control.
 - An RTSP mount's name can have several path segments, such as `mu-1/cameras/1/hud`, so a
   server relaying cameras from elsewhere can name them by topic. It still can't end in `relay`.
+- `RemoteVideo` is a camera's video from elsewhere on SpiriSynq, for `RtspServer` to serve with
+  no mirror: no RPC, nothing synced but the video. It subscribes only while a viewer plays,
+  since subscribing is what makes the camera encode, and passes viewers' keyframe requests and
+  reports to the camera.
+
+### Fixes
+
+- A camera added to `RtspServer.cameras` while serving sent its viewers nothing: the server
+  only listened to the cameras it started with. It now listens to a camera from its first
+  viewer's play to its last viewer leaving.
 
 ## 0.5.0 (2026-11-26)
 
