@@ -3,7 +3,7 @@
   <head><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="color-scheme" content="light dark"><meta name="viewport" content="width=device-width, initial-scale=1" />
-<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="10.2.5. SpiriCamera.klv" href="SpiriCamera.klv.html"><link rel="prev" title="10.2.3. SpiriCamera.video" href="SpiriCamera.video.html">
+<link rel="index" title="Index" href="../genindex.html"><link rel="search" title="Search" href="../search.html"><link rel="next" title="10.2.5. SpiriCamera.remote_video" href="SpiriCamera.remote_video.html"><link rel="prev" title="10.2.3. SpiriCamera.video" href="SpiriCamera.video.html">
         <link rel="canonical" href="https://spiri-robotics.github.io/SpiriCamera/latest/api/SpiriCamera.rtsp.html">
         <link rel="prefetch" href="../_static/spiri-logo-light.svg" as="image">
         <link rel="prefetch" href="../_static/spiri-logo-dark.svg" as="image">
@@ -261,15 +261,16 @@
 <li class="toctree-l2"><a class="reference internal" href="SpiriCamera.transports.html">10.2.2. SpiriCamera.transports</a></li>
 <li class="toctree-l2"><a class="reference internal" href="SpiriCamera.video.html">10.2.3. SpiriCamera.video</a></li>
 <li class="toctree-l2 current current-page"><a class="current reference internal" href="#">10.2.4. SpiriCamera.rtsp</a></li>
-<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.klv.html">10.2.5. SpiriCamera.klv</a></li>
-<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.exif.html">10.2.6. SpiriCamera.exif</a></li>
-<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.overlay.html">10.2.7. SpiriCamera.overlay</a></li>
-<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.projection.html">10.2.8. SpiriCamera.projection</a></li>
-<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.sources.html">10.2.9. SpiriCamera.sources</a></li>
-<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.ui.html">10.2.10. SpiriCamera.ui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.web.html">10.2.11. SpiriCamera.web</a></li>
-<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.cli.html">10.2.12. SpiriCamera.cli</a></li>
-<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.main.html">10.2.13. SpiriCamera.main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.remote_video.html">10.2.5. SpiriCamera.remote_video</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.klv.html">10.2.6. SpiriCamera.klv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.exif.html">10.2.7. SpiriCamera.exif</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.overlay.html">10.2.8. SpiriCamera.overlay</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.projection.html">10.2.9. SpiriCamera.projection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.sources.html">10.2.10. SpiriCamera.sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.ui.html">10.2.11. SpiriCamera.ui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.web.html">10.2.12. SpiriCamera.web</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.cli.html">10.2.13. SpiriCamera.cli</a></li>
+<li class="toctree-l2"><a class="reference internal" href="SpiriCamera.main.html">10.2.14. SpiriCamera.main</a></li>
 </ul>
 </li>
 </ul>
@@ -503,7 +504,9 @@ sends none alongside a NACK, so an empty list says nothing about loss.</p>
 <h2><span class="section-number">10.2.4. </span>Parameters<a class="headerlink" href="#id2" title="Link to this heading">¶</a></h2>
 <dl class="simple">
 <dt>cameras<span class="classifier">Mapping[str, Camera]</span></dt><dd><p>The cameras to serve, in this process, by the name of their mount.  Each
-one’s readers share its one encode.</p>
+one’s readers share its one encode.  More can be added to
+<code class="xref py py-attr docutils literal notranslate"><span class="pre">cameras</span></code> while serving, such as
+<a class="reference internal" href="SpiriCamera.remote_video.html#SpiriCamera.remote_video.RemoteVideo" title="SpiriCamera.remote_video.RemoteVideo"><code class="xref py py-class docutils literal notranslate"><span class="pre">RemoteVideo</span></code></a> for a camera elsewhere.</p>
 </dd>
 <dt>host<span class="classifier">str</span></dt><dd><p>The address to bind.</p>
 </dd>
@@ -661,12 +664,12 @@ a keyframe request that names no stream of ours is taken to be for it.</p>
       <footer>
         
         <div class="related-pages">
-          <a class="next-page" href="SpiriCamera.klv.html">
+          <a class="next-page" href="SpiriCamera.remote_video.html">
               <div class="page-info">
                 <div class="context">
                   <span>Next</span>
                 </div>
-                <div class="title"><span class="section-number">10.2.5. </span>SpiriCamera.klv</div>
+                <div class="title"><span class="section-number">10.2.5. </span>SpiriCamera.remote_video</div>
               </div>
               <svg class="furo-related-icon"><use href="#svg-arrow-right"></use></svg>
             </a>

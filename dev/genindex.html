@@ -259,15 +259,16 @@
 <li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.transports.html">10.2.2. SpiriCamera.transports</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.video.html">10.2.3. SpiriCamera.video</a></li>
 <li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.rtsp.html">10.2.4. SpiriCamera.rtsp</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.klv.html">10.2.5. SpiriCamera.klv</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.exif.html">10.2.6. SpiriCamera.exif</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.overlay.html">10.2.7. SpiriCamera.overlay</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.projection.html">10.2.8. SpiriCamera.projection</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.sources.html">10.2.9. SpiriCamera.sources</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.ui.html">10.2.10. SpiriCamera.ui</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.web.html">10.2.11. SpiriCamera.web</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.cli.html">10.2.12. SpiriCamera.cli</a></li>
-<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.main.html">10.2.13. SpiriCamera.main</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.remote_video.html">10.2.5. SpiriCamera.remote_video</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.klv.html">10.2.6. SpiriCamera.klv</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.exif.html">10.2.7. SpiriCamera.exif</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.overlay.html">10.2.8. SpiriCamera.overlay</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.projection.html">10.2.9. SpiriCamera.projection</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.sources.html">10.2.10. SpiriCamera.sources</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.ui.html">10.2.11. SpiriCamera.ui</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.web.html">10.2.12. SpiriCamera.web</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.cli.html">10.2.13. SpiriCamera.cli</a></li>
+<li class="toctree-l2"><a class="reference internal" href="api/SpiriCamera.main.html">10.2.14. SpiriCamera.main</a></li>
 </ul>
 </li>
 </ul>
@@ -393,11 +394,11 @@
 </li>
         <li><a href="api/SpiriCamera.camera.html#SpiriCamera.camera.Camera.clear_intrinsics">clear_intrinsics() (SpiriCamera.camera.Camera method)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/SpiriCamera.camera.html#SpiriCamera.camera.Camera.close">close() (SpiriCamera.camera.Camera method)</a>
 
         <ul>
+          <li><a href="api/SpiriCamera.remote_video.html#SpiriCamera.remote_video.RemoteVideo.close">(SpiriCamera.remote_video.RemoteVideo method)</a>
+</li>
           <li><a href="api/SpiriCamera.sources.html#SpiriCamera.sources.OpenCVSource.close">(SpiriCamera.sources.OpenCVSource method)</a>
 </li>
           <li><a href="api/SpiriCamera.sources.html#SpiriCamera.sources.SourceBase.close">(SpiriCamera.sources.SourceBase method)</a>
@@ -405,6 +406,8 @@
           <li><a href="api/SpiriCamera.transports.html#SpiriCamera.transports.DataChannel.close">(SpiriCamera.transports.DataChannel method)</a>
 </li>
         </ul></li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/SpiriCamera.transports.html#SpiriCamera.transports.TransportVideo.codec">codec (SpiriCamera.transports.TransportVideo attribute)</a>
 
         <ul>
@@ -795,10 +798,10 @@
         </ul></li>
         <li><a href="api/SpiriCamera.transports.html#SpiriCamera.transports.TransportJpeg.mimetype">mimetype (SpiriCamera.transports.TransportJpeg attribute)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/SpiriCamera.transports.html#SpiriCamera.transports.RateControl.min_bitrate">min_bitrate (SpiriCamera.transports.RateControl attribute)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/SpiriCamera.transports.html#SpiriCamera.transports.RateControl.min_fps">min_fps (SpiriCamera.transports.RateControl attribute)</a>
 </li>
         <li><a href="api/SpiriCamera.camera.html#SpiriCamera.camera.CameraBase.model">model (SpiriCamera.camera.CameraBase attribute)</a>
@@ -826,6 +829,8 @@
           <li><a href="api/SpiriCamera.overlay.html#module-SpiriCamera.overlay">SpiriCamera.overlay</a>
 </li>
           <li><a href="api/SpiriCamera.projection.html#module-SpiriCamera.projection">SpiriCamera.projection</a>
+</li>
+          <li><a href="api/SpiriCamera.remote_video.html#module-SpiriCamera.remote_video">SpiriCamera.remote_video</a>
 </li>
           <li><a href="api/SpiriCamera.rtsp.html#module-SpiriCamera.rtsp">SpiriCamera.rtsp</a>
 </li>
@@ -1002,6 +1007,8 @@
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/SpiriCamera.transports.html#SpiriCamera.transports.DataChannel.remote_wanted">remote_wanted (SpiriCamera.transports.DataChannel property)</a>
 </li>
+        <li><a href="api/SpiriCamera.remote_video.html#SpiriCamera.remote_video.RemoteVideo">RemoteVideo (class in SpiriCamera.remote_video)</a>
+</li>
         <li><a href="api/SpiriCamera.ui.html#SpiriCamera.ui.remove_overlay_widget">remove_overlay_widget() (in module SpiriCamera.ui)</a>
 </li>
         <li><a href="api/SpiriCamera.overlay.html#SpiriCamera.overlay.OverlayMixin.render_overlays_for_client">render_overlays_for_client() (SpiriCamera.overlay.OverlayMixin method)</a>
@@ -1164,6 +1171,13 @@
 </li>
         </ul></li>
         <li>
+    SpiriCamera.remote_video
+
+        <ul>
+          <li><a href="api/SpiriCamera.remote_video.html#module-SpiriCamera.remote_video">module</a>
+</li>
+        </ul></li>
+        <li>
     SpiriCamera.rtsp
 
         <ul>
@@ -1303,12 +1317,12 @@
 </li>
         <li><a href="api/SpiriCamera.camera.html#SpiriCamera.camera.Camera.transport_jpeg_unsubscribe">transport_jpeg_unsubscribe() (SpiriCamera.camera.Camera method)</a>
 </li>
-    </ul></td>
-    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/SpiriCamera.camera.html#SpiriCamera.camera.CameraBase.transport_raw">transport_raw (SpiriCamera.camera.CameraBase attribute)</a>
 </li>
         <li><a href="api/SpiriCamera.transports.html#SpiriCamera.transports.TRANSPORT_RAW_DATA">TRANSPORT_RAW_DATA (in module SpiriCamera.transports)</a>
 </li>
+    </ul></td>
+    <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/SpiriCamera.camera.html#SpiriCamera.camera.Camera.transport_raw_hold">transport_raw_hold() (SpiriCamera.camera.Camera method)</a>
 </li>
         <li><a href="api/SpiriCamera.camera.html#SpiriCamera.camera.Camera.transport_raw_release">transport_raw_release() (SpiriCamera.camera.Camera method)</a>
@@ -1320,21 +1334,41 @@
         <li><a href="api/SpiriCamera.camera.html#SpiriCamera.camera.CameraBase.transport_video">transport_video (SpiriCamera.camera.CameraBase attribute)</a>
 </li>
         <li><a href="api/SpiriCamera.camera.html#SpiriCamera.camera.Camera.transport_video_forget">transport_video_forget() (SpiriCamera.camera.Camera method)</a>
+
+        <ul>
+          <li><a href="api/SpiriCamera.remote_video.html#SpiriCamera.remote_video.RemoteVideo.transport_video_forget">(SpiriCamera.remote_video.RemoteVideo method)</a>
 </li>
+        </ul></li>
         <li><a href="api/SpiriCamera.camera.html#SpiriCamera.camera.Camera.transport_video_hold">transport_video_hold() (SpiriCamera.camera.Camera method)</a>
+
+        <ul>
+          <li><a href="api/SpiriCamera.remote_video.html#SpiriCamera.remote_video.RemoteVideo.transport_video_hold">(SpiriCamera.remote_video.RemoteVideo method)</a>
 </li>
+        </ul></li>
         <li><a href="api/SpiriCamera.transports.html#SpiriCamera.transports.TRANSPORT_VIDEO_INTERFRAME">TRANSPORT_VIDEO_INTERFRAME (in module SpiriCamera.transports)</a>
 </li>
         <li><a href="api/SpiriCamera.transports.html#SpiriCamera.transports.TRANSPORT_VIDEO_KEYFRAME">TRANSPORT_VIDEO_KEYFRAME (in module SpiriCamera.transports)</a>
 </li>
         <li><a href="api/SpiriCamera.camera.html#SpiriCamera.camera.Camera.transport_video_release">transport_video_release() (SpiriCamera.camera.Camera method)</a>
+
+        <ul>
+          <li><a href="api/SpiriCamera.remote_video.html#SpiriCamera.remote_video.RemoteVideo.transport_video_release">(SpiriCamera.remote_video.RemoteVideo method)</a>
 </li>
+        </ul></li>
         <li><a href="api/SpiriCamera.transports.html#SpiriCamera.transports.TRANSPORT_VIDEO_REPORT">TRANSPORT_VIDEO_REPORT (in module SpiriCamera.transports)</a>
 </li>
         <li><a href="api/SpiriCamera.camera.html#SpiriCamera.camera.Camera.transport_video_report">transport_video_report() (SpiriCamera.camera.Camera method)</a>
+
+        <ul>
+          <li><a href="api/SpiriCamera.remote_video.html#SpiriCamera.remote_video.RemoteVideo.transport_video_report">(SpiriCamera.remote_video.RemoteVideo method)</a>
 </li>
+        </ul></li>
         <li><a href="api/SpiriCamera.camera.html#SpiriCamera.camera.Camera.transport_video_request_keyframe">transport_video_request_keyframe() (SpiriCamera.camera.Camera method)</a>
+
+        <ul>
+          <li><a href="api/SpiriCamera.remote_video.html#SpiriCamera.remote_video.RemoteVideo.transport_video_request_keyframe">(SpiriCamera.remote_video.RemoteVideo method)</a>
 </li>
+        </ul></li>
         <li><a href="api/SpiriCamera.camera.html#SpiriCamera.camera.Camera.transport_video_subscribe">transport_video_subscribe() (SpiriCamera.camera.Camera method)</a>
 </li>
         <li><a href="api/SpiriCamera.camera.html#SpiriCamera.camera.Camera.transport_video_unsubscribe">transport_video_unsubscribe() (SpiriCamera.camera.Camera method)</a>
@@ -1422,6 +1456,8 @@
   <table style="width: 100%" class="indextable genindextable"><tr>
     <td style="width: 33%; vertical-align: top;"><ul>
         <li><a href="api/SpiriCamera.transports.html#SpiriCamera.transports.DataChannel.wanted">wanted (SpiriCamera.transports.DataChannel property)</a>
+</li>
+        <li><a href="api/SpiriCamera.remote_video.html#SpiriCamera.remote_video.RemoteVideo.watched">watched (SpiriCamera.remote_video.RemoteVideo property)</a>
 </li>
         <li><a href="api/SpiriCamera.sources.html#SpiriCamera.sources.Intrinsics.width">width (SpiriCamera.sources.Intrinsics attribute)</a>
 
